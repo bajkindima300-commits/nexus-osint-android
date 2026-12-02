@@ -62,7 +62,7 @@ object PublicLookup {
             val e = events.optJSONObject(i) ?: continue
             out.append(e.optString("eventAction")).append(": ").append(e.optString("eventDate")).append('\n')
         }
-        out.toString()
+        return out.toString()
     }
     private fun emailDns(value: String): String {
         val (normalizedEmail, domain) = InputValidation.validateEmail(value)
@@ -73,7 +73,7 @@ object PublicLookup {
         if (answers == null) out.append("MX-записи не найдены или не опубликованы.\n")
         else for (i in 0 until answers.length()) out.append("• ").append(answers.getJSONObject(i).optString("data")).append('\n')
         out.append("\nИсточник: https://dns.google/query?name=$encodedDomain&type=MX")
-        out.toString()
+        return out.toString()
     }
     private fun phone(value: String): String {
         val util = PhoneNumberUtil.getInstance()
