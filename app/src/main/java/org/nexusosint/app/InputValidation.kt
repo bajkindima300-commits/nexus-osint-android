@@ -1,6 +1,7 @@
+package org.nexusosint.app
+
 import java.net.Inet6Address
 import java.net.InetAddress
-package org.nexusosint.app
 
 object InputValidation {
     fun cleanDomain(input: String): String {
