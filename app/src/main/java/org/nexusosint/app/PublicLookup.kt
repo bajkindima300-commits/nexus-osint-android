@@ -25,11 +25,6 @@ object PublicLookup {
             InvestigationType.USERNAME -> username(value)
         }
     }
-    private fun cleanDomain(v: String): String {
-        val host = v.removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore(':')
-        require(host.matches(Regex("(?i)[a-z0-9.-]+\\.[a-z]{2,}"))) { "Введите корректный домен" }
-        return host
-    }
     private fun request(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
         c.requestMethod = "GET"
@@ -37,8 +32,21 @@ object PublicLookup {
         c.readTimeout = 10000
         c.setRequestProperty("User-Agent", "NEXUS-OSINT/0.1 (public-information-client)")
         return try {
-            val stream = if (c.responseCode in 200..299) c.inputStream else c.errorStream
-            stream.bufferedReader().use { it.readText().take(18000) }
+            val code = c.responseCode
+            require(code in 200..299) { "Источник вернул HTTP $code" }
+            c.inputStream.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(2048)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    require(total <= 18000) { "Ответ источника превышает лимит" }
+                    output.write(buffer, 0, count)
+                }
+                output.toString(Charsets.UTF_8.name())
+            }
         } finally { c.disconnect() }
     }
     private fun rdap(type: String, value: String): String {
@@ -58,7 +66,7 @@ object PublicLookup {
     }
     private fun emailDns(value: String): String {
         val (normalizedEmail, domain) = InputValidation.validateEmail(value)
-        val encodedDomain = URLEncoder.encode(domain, "UTF-8")
+        val q = URLEncoder.encode("\"$safeName\" profile", "UTF-8")
         val json = JSONObject(request("https://dns.google/resolve?name=$encodedDomain&type=MX"))
         val answers = json.optJSONArray("Answer")
         val out = StringBuilder("Email: $normalizedEmail\nДомен: $domain\nDNS MX-записи:\n")
@@ -81,7 +89,7 @@ object PublicLookup {
     }
     private fun username(value: String): String {
         val safeName = InputValidation.validateUsername(value)
-        val q = URLEncoder.encode("\\\"$safeName\\\" profile", "UTF-8")
+        val q = URLEncoder.encode("\"$safeName\" profile", "UTF-8")
         return "Публичный поиск username: $value\n\nОткройте поисковые запросы для проверки публичных страниц:\nhttps://www.google.com/search?q=$q\nhttps://duckduckgo.com/?q=$q\n\nНаличие совпадения не доказывает, что найденные аккаунты принадлежат одному человеку."
     }
 }
