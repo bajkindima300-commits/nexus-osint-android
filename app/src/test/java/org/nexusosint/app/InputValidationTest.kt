@@ -17,6 +17,10 @@ class InputValidationTest {
         assertEquals("8.8.8.8", InputValidation.validateIp("8.8.8.8"))
     }
 
+    @Test fun validatesIpv6Literal() {
+        assertEquals("2001:db8::1", InputValidation.validateIp("2001:db8::1"))
+    }
+
     @Test fun rejectsOutOfRangeIpv4() {
         assertThrows(IllegalArgumentException::class.java) {
             InputValidation.validateIp("999.8.8.8")
