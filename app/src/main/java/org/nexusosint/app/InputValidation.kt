@@ -1,3 +1,5 @@
+import java.net.Inet6Address
+import java.net.InetAddress
 package org.nexusosint.app
 
 object InputValidation {
@@ -38,7 +40,9 @@ object InputValidation {
             part.isNotEmpty() && part.length <= 3 && part.all(Char::isDigit) &&
                 (part.toIntOrNull() ?: 999) in 0..255
         }
-        require(valid) { "Введите корректный IPv4 адрес" }
+        val validV6 = value.contains(':') && value.matches(Regex("^[0-9A-Fa-f:]+$")) &&
+            runCatching { InetAddress.getByName(value) is Inet6Address }.getOrDefault(false)
+        require(valid || validV6) { "Введите корректный IPv4 или IPv6 адрес" }
         return value
     }
 }
