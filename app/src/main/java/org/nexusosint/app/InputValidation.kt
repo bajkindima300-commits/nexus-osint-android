@@ -6,8 +6,8 @@ object InputValidation {
             .substringBefore('/').substringBefore('?').substringBefore('#').substringBefore(':').trimEnd('.')
         require(host.length in 3..253 && host.split('.').all { label ->
             label.isNotEmpty() && label.length <= 63 &&
-                label.first().isLetterOrDigit() && label.last().isLetterOrDigit() &&
-                label.all { it.isLetterOrDigit() || it == '-' }
+                label.first().code < 128 && label.last().code < 128 &&
+                label.all { it.code < 128 && (it.isLetterOrDigit() || it == '-') }
         } && host.contains('.')) { "Введите корректный домен" }
         return host.lowercase()
     }
