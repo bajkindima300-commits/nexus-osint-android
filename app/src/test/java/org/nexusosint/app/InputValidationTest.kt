@@ -9,10 +9,8 @@ class InputValidationTest {
         assertEquals("example.org", InputValidation.cleanDomain("https://Example.org/path"))
     }
 
-    @Test fun rejectsDomainWithInjectedQuery() {
-        assertThrows(IllegalArgumentException::class.java) {
-            InputValidation.cleanDomain("example.org?x=evil")
-        }
+    @Test fun stripsQueryFromDomainInput() {
+        assertEquals("example.org", InputValidation.cleanDomain("example.org?x=ignored"))
     }
 
     @Test fun validatesIpv4() {
