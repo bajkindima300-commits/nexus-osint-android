@@ -66,7 +66,7 @@ object PublicLookup {
     }
     private fun emailDns(value: String): String {
         val (normalizedEmail, domain) = InputValidation.validateEmail(value)
-        val q = URLEncoder.encode("\"$safeName\" profile", "UTF-8")
+        val encodedDomain = URLEncoder.encode(domain, "UTF-8")
         val json = JSONObject(request("https://dns.google/resolve?name=$encodedDomain&type=MX"))
         val answers = json.optJSONArray("Answer")
         val out = StringBuilder("Email: $normalizedEmail\nДомен: $domain\nDNS MX-записи:\n")
