@@ -25,7 +25,7 @@ object InputValidation {
         require(value.length <= 254 && value.count { it == '@' } == 1) { "Введите корректный email" }
         val local = value.substringBefore('@')
         require(local.length in 1..64 && !local.startsWith('.') && !local.endsWith('.') &&
-            !local.contains("..") && local.all { it.isLetterOrDigit() && it.code < 128 || it in ".!#$%&'*+/=?^_{|}~-" }) {
+            !local.contains("..") && local.all { it.isLetterOrDigit() && it.code < 128 || it in "._+-" }) {
             "Введите корректный email"
         }
         return value to cleanDomain(value.substringAfter('@'))
